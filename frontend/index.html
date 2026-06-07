@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrbanPulse — Intelligent Traffic Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════ NAVIGATION ══════════════ -->
+<nav class="nav">
+  <a class="nav-brand" href="#">
+    <div class="nav-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2L4 6.5v6C4 17.5 7.6 22 12 23c4.4-1 8-5.5 8-10.5v-6L12 2z"/></svg>
+    </div>
+    <div class="nav-brand-text">
+      <div class="nav-brand-name">Urban<span>Pulse</span></div>
+      <div class="nav-brand-sub">Intelligent Traffic Management</div>
+    </div>
+  </a>
+
+  <div class="nav-divider"></div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-page="sim" onclick="APP.showPage('sim')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Live Simulation
+    </button>
+    <button class="nav-tab" data-page="dash" onclick="APP.showPage('dash')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 4-8"/></svg>
+      Analytics Dashboard
+    </button>
+    <button class="nav-tab" data-page="ml" onclick="APP.showPage('ml')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.22 3.22l1.42 1.42M11.36 11.36l1.42 1.42M3.22 12.78l1.42-1.42M11.36 4.64l1.42-1.42"/></svg>
+      ML Stats
+    </button>
+    <button class="nav-tab" data-page="admin" onclick="APP.showPage('admin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>
+      Admin Control
+    </button>
+  </div>
+
+  <div class="nav-right">
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      <span id="nav-status-text">Connecting</span>
+    </div>
+    <button class="icon-btn" onclick="APP.toggleTheme()" id="theme-btn" title="Toggle appearance">
+      <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════════════ PAGE 1: LIVE SIMULATION ══════════════ -->
+<div class="page" data-page="sim">
+  <div class="sim-layout">
+
+    <!-- Metric strip -->
+    <div class="metric-strip">
+      <div class="metric-strip-item">
+        <div class="ms-icon" style="background:var(--success-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        </div>
+        <div>
+          <div class="ms-label">Wait Reduction</div>
+          <div class="ms-value" style="color:var(--success)" id="kpi-wait">—</div>
+          <div class="ms-sub">vs. 68s Fixed Cycle baseline</div>
+        </div>
+      </div>
+      <div class="metric-strip-item">
+        <div class="ms-icon" style="background:var(--brand-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--brand-500)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div>
+          <div class="ms-label">AI Decisions</div>
+          <div class="ms-value" style="color:var(--brand-500)" id="kpi-decisions">0</div>
+          <div class="ms-sub">signal adaptations today</div>
+        </div>
+      </div>
+      <div class="metric-strip-item">
+        <div class="ms-icon" style="background:rgba(6,182,212,0.08)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0891B2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </div>
+        <div>
+          <div class="ms-label">Blockchain Blocks</div>
+          <div class="ms-value" style="color:#0891B2" id="kpi-blockchain">—</div>
+          <div class="ms-sub">verified decision records</div>
+        </div>
+      </div>
+      <div class="metric-strip-item">
+        <div class="ms-icon" style="background:var(--warning-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        </div>
+        <div>
+          <div class="ms-label">Active Vehicles</div>
+          <div class="ms-value" style="color:var(--warning)" id="kpi-vehicles">—</div>
+          <div class="ms-sub">avg green: <span id="kpi-avg-green" style="font-weight:700">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sim body -->
+    <div class="sim-body">
+
+      <!-- MAP -->
+      <div class="map-pane">
+        <div class="map-canvas">
+          <svg class="city-svg" viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg" id="city-svg">
+            <defs>
+              <pattern id="mapgrid" width="44" height="44" patternUnits="userSpaceOnUse">
+                <path d="M44 0L0 0 0 44" fill="none" stroke="rgba(15,23,42,0.04)" stroke-width="0.6"/>
+              </pattern>
+            </defs>
+            <rect width="900" height="480" fill="var(--map-bg)"/>
+            <rect width="900" height="480" fill="url(#mapgrid)"/>
+
+            <!-- City blocks — refined, architectural -->
+            <rect x="28" y="20" width="148" height="100" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="222" y="20" width="106" height="100" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="370" y="20" width="68" height="100" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="490" y="20" width="118" height="100" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="656" y="20" width="62" height="100" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="772" y="20" width="100" height="100" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="28" y="180" width="148" height="108" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="222" y="180" width="106" height="108" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="370" y="180" width="68" height="108" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="490" y="180" width="118" height="108" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="656" y="180" width="62" height="108" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="772" y="180" width="100" height="108" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="28" y="348" width="148" height="112" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="222" y="348" width="106" height="112" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="370" y="348" width="68" height="112" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="490" y="348" width="118" height="112" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="656" y="348" width="62" height="112" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+            <rect x="772" y="348" width="100" height="112" rx="4" fill="var(--block-fill)" stroke="var(--block-stroke)" stroke-width="1"/>
+
+            <!-- Road base (border/edge) -->
+            <line x1="0" y1="150" x2="900" y2="150" stroke="var(--road-edge)" stroke-width="30"/>
+            <line x1="0" y1="318" x2="900" y2="318" stroke="var(--road-edge)" stroke-width="30"/>
+            <line x1="200" y1="0" x2="200" y2="480" stroke="var(--road-edge)" stroke-width="30"/>
+            <line x1="460" y1="0" x2="460" y2="480" stroke="var(--road-edge)" stroke-width="30"/>
+            <line x1="740" y1="0" x2="740" y2="480" stroke="var(--road-edge)" stroke-width="30"/>
+
+            <!-- Road surface -->
+            <line x1="0" y1="150" x2="900" y2="150" stroke="var(--road-fill)" stroke-width="22"/>
+            <line x1="0" y1="318" x2="900" y2="318" stroke="var(--road-fill)" stroke-width="22"/>
+            <line x1="200" y1="0" x2="200" y2="480" stroke="var(--road-fill)" stroke-width="22"/>
+            <line x1="460" y1="0" x2="460" y2="480" stroke="var(--road-fill)" stroke-width="22"/>
+            <line x1="740" y1="0" x2="740" y2="480" stroke="var(--road-fill)" stroke-width="22"/>
+
+            <!-- Centre line markings -->
+            <line x1="0" y1="150" x2="900" y2="150" stroke="rgba(15,23,42,0.06)" stroke-width="1" stroke-dasharray="12 8"/>
+            <line x1="0" y1="318" x2="900" y2="318" stroke="rgba(15,23,42,0.06)" stroke-width="1" stroke-dasharray="12 8"/>
+            <line x1="200" y1="0" x2="200" y2="480" stroke="rgba(15,23,42,0.06)" stroke-width="1" stroke-dasharray="12 8"/>
+            <line x1="460" y1="0" x2="460" y2="480" stroke="rgba(15,23,42,0.06)" stroke-width="1" stroke-dasharray="12 8"/>
+            <line x1="740" y1="0" x2="740" y2="480" stroke="rgba(15,23,42,0.06)" stroke-width="1" stroke-dasharray="12 8"/>
+
+            <!-- Traffic flow segments -->
+            <line id="rHA" x1="0" y1="150" x2="200" y2="150" stroke="#0D7A5F" stroke-width="3" opacity=".55"/>
+            <line id="rHB" x1="200" y1="150" x2="460" y2="150" stroke="#991B1B" stroke-width="3" opacity=".55"/>
+            <line id="rHC" x1="460" y1="150" x2="740" y2="150" stroke="#991B1B" stroke-width="3" opacity=".55"/>
+            <line id="rHD" x1="740" y1="150" x2="900" y2="150" stroke="#0D7A5F" stroke-width="3" opacity=".55"/>
+            <line id="rHE" x1="0" y1="318" x2="460" y2="318" stroke="#92400E" stroke-width="3" opacity=".55"/>
+            <line id="rHF" x1="460" y1="318" x2="900" y2="318" stroke="#991B1B" stroke-width="3" opacity=".55"/>
+            <line id="rVA" x1="200" y1="0" x2="200" y2="150" stroke="#0D7A5F" stroke-width="3" opacity=".55"/>
+            <line id="rVB" x1="200" y1="150" x2="200" y2="318" stroke="#991B1B" stroke-width="3" opacity=".55"/>
+            <line id="rVC" x1="200" y1="318" x2="200" y2="480" stroke="#0D7A5F" stroke-width="3" opacity=".55"/>
+            <line id="rVD" x1="460" y1="0" x2="460" y2="150" stroke="#0D7A5F" stroke-width="3" opacity=".55"/>
+            <line id="rVE" x1="460" y1="150" x2="460" y2="318" stroke="#92400E" stroke-width="3" opacity=".55"/>
+            <line id="rVF" x1="460" y1="318" x2="460" y2="480" stroke="#0D7A5F" stroke-width="3" opacity=".55"/>
+            <line id="rVG" x1="740" y1="0" x2="740" y2="150" stroke="#92400E" stroke-width="3" opacity=".55"/>
+            <line id="rVH" x1="740" y1="150" x2="740" y2="318" stroke="#0D7A5F" stroke-width="3" opacity=".55"/>
+            <line id="rVI" x1="740" y1="318" x2="740" y2="480" stroke="#0D7A5F" stroke-width="3" opacity=".55"/>
+
+            <!-- Swarm communication lines -->
+            <line id="cl1" x1="200" y1="150" x2="460" y2="150" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="7 5" opacity="0" style="animation:svgFlow .8s linear infinite"/>
+            <line id="cl2" x1="460" y1="150" x2="460" y2="318" stroke="#6D28D9" stroke-width="1.5" stroke-dasharray="7 5" opacity="0" style="animation:svgFlow 1s linear infinite"/>
+            <line id="cl3" x1="460" y1="318" x2="740" y2="318" stroke="#0369A1" stroke-width="1.5" stroke-dasharray="7 5" opacity="0" style="animation:svgFlow .9s linear infinite"/>
+            <line id="cl4" x1="200" y1="150" x2="200" y2="318" stroke="#92400E" stroke-width="1.5" stroke-dasharray="7 5" opacity="0" style="animation:svgFlow 1.1s linear infinite"/>
+            <line id="cl5" x1="740" y1="150" x2="740" y2="318" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="7 5" opacity="0" style="animation:svgFlow .7s linear infinite"/>
+
+            <!-- Signal nodes — professional clean design -->
+            <!-- N-01 -->
+            <g id="node-group-A" style="cursor:pointer">
+              <circle cx="200" cy="150" r="18" fill="var(--bg-surface)" stroke="var(--border-ui)" stroke-width="1.5"/>
+              <circle id="sig-A" cx="200" cy="150" r="8" fill="#0D7A5F"/>
+              <text x="200" y="136" text-anchor="middle" fill="var(--text-tertiary)" font-size="8" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" letter-spacing="0.04em">N-01</text>
+              <text id="sw-count-A" x="200" y="172" text-anchor="middle" fill="var(--text-disabled)" font-size="7" font-family="IBM Plex Mono,monospace">—</text>
+            </g>
+            <!-- N-02 -->
+            <g id="node-group-B" style="cursor:pointer">
+              <circle cx="460" cy="150" r="18" fill="var(--bg-surface)" stroke="var(--border-ui)" stroke-width="1.5"/>
+              <circle id="sig-B" cx="460" cy="150" r="8" fill="#991B1B"/>
+              <text x="460" y="136" text-anchor="middle" fill="var(--text-tertiary)" font-size="8" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" letter-spacing="0.04em">N-02</text>
+              <text id="sw-count-B" x="460" y="172" text-anchor="middle" fill="var(--text-disabled)" font-size="7" font-family="IBM Plex Mono,monospace">—</text>
+            </g>
+            <!-- N-03 -->
+            <g id="node-group-C" style="cursor:pointer">
+              <circle cx="740" cy="150" r="18" fill="var(--bg-surface)" stroke="var(--border-ui)" stroke-width="1.5"/>
+              <circle id="sig-C" cx="740" cy="150" r="8" fill="#92400E"/>
+              <text x="740" y="136" text-anchor="middle" fill="var(--text-tertiary)" font-size="8" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" letter-spacing="0.04em">N-03</text>
+              <text id="sw-count-C" x="740" y="172" text-anchor="middle" fill="var(--text-disabled)" font-size="7" font-family="IBM Plex Mono,monospace">—</text>
+            </g>
+            <!-- N-04 -->
+            <g id="node-group-D" style="cursor:pointer">
+              <circle cx="200" cy="318" r="18" fill="var(--bg-surface)" stroke="var(--border-ui)" stroke-width="1.5"/>
+              <circle id="sig-D" cx="200" cy="318" r="8" fill="#0D7A5F"/>
+              <text x="200" y="304" text-anchor="middle" fill="var(--text-tertiary)" font-size="8" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" letter-spacing="0.04em">N-04</text>
+              <text id="sw-count-D" x="200" y="340" text-anchor="middle" fill="var(--text-disabled)" font-size="7" font-family="IBM Plex Mono,monospace">—</text>
+            </g>
+            <!-- N-05 -->
+            <g id="node-group-E" style="cursor:pointer">
+              <circle cx="460" cy="318" r="18" fill="var(--bg-surface)" stroke="var(--border-ui)" stroke-width="1.5"/>
+              <circle id="sig-E" cx="460" cy="318" r="8" fill="#0D7A5F"/>
+              <text x="460" y="304" text-anchor="middle" fill="var(--text-tertiary)" font-size="8" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" letter-spacing="0.04em">N-05</text>
+              <text id="sw-count-E" x="460" y="340" text-anchor="middle" fill="var(--text-disabled)" font-size="7" font-family="IBM Plex Mono,monospace">—</text>
+            </g>
+            <!-- N-06 -->
+            <g id="node-group-F" style="cursor:pointer">
+              <circle cx="740" cy="318" r="18" fill="var(--bg-surface)" stroke="var(--border-ui)" stroke-width="1.5"/>
+              <circle id="sig-F" cx="740" cy="318" r="8" fill="#991B1B"/>
+              <text x="740" y="304" text-anchor="middle" fill="var(--text-tertiary)" font-size="8" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" letter-spacing="0.04em">N-06</text>
+              <text id="sw-count-F" x="740" y="340" text-anchor="middle" fill="var(--text-disabled)" font-size="7" font-family="IBM Plex Mono,monospace">—</text>
+            </g>
+
+            <!-- Vehicles -->
+            <circle id="sv1"  cx="58"  cy="147" r="4" fill="#1D4ED8" opacity=".8"/>
+            <circle id="sv2"  cx="300" cy="153" r="4" fill="#1D4ED8" opacity=".8"/>
+            <circle id="sv3"  cx="590" cy="147" r="4" fill="#991B1B" opacity=".8"/>
+            <circle id="sv4"  cx="810" cy="147" r="4" fill="#1D4ED8" opacity=".8"/>
+            <circle id="sv5"  cx="92"  cy="315" r="4" fill="#92400E" opacity=".8"/>
+            <circle id="sv6"  cx="318" cy="321" r="4" fill="#1D4ED8" opacity=".8"/>
+            <circle id="sv7"  cx="610" cy="315" r="4" fill="#1D4ED8" opacity=".8"/>
+            <circle id="sv8"  cx="197" cy="74"  r="4" fill="#991B1B" opacity=".8"/>
+            <circle id="sv9"  cx="457" cy="235" r="4" fill="#1D4ED8" opacity=".8"/>
+            <circle id="sv10" cx="717" cy="232" r="4" fill="#1D4ED8" opacity=".8"/>
+            <circle id="sv11" cx="457" cy="398" r="4" fill="#6D28D9" opacity=".8"/>
+            <circle id="sv12" cx="717" cy="398" r="4" fill="#0369A1" opacity=".8"/>
+            <circle id="sv13" cx="128" cy="147" r="3.5" fill="#0D7A5F" opacity=".7"/>
+            <circle id="sv14" cx="542" cy="153" r="3.5" fill="#6D28D9" opacity=".7"/>
+            <circle id="sv15" cx="678" cy="315" r="3.5" fill="#92400E" opacity=".7"/>
+            <circle id="sv16" cx="197" cy="408" r="3.5" fill="#1D4ED8" opacity=".7"/>
+            <circle id="sv17" cx="737" cy="92"  r="3.5" fill="#991B1B" opacity=".7"/>
+            <circle id="sv18" cx="457" cy="450" r="3.5" fill="#1D4ED8" opacity=".7"/>
+
+            <!-- Emergency vehicle (hidden by default) -->
+            <circle id="emg-ring" cx="-50" cy="147" r="14" fill="none" stroke="#991B1B" stroke-width="2" opacity="0" style="display:none;animation:pulseRing .7s ease-out infinite"/>
+            <circle id="emg-car"  cx="-50" cy="147" r="6"  fill="#991B1B" style="display:none"/>
+          </svg>
+        </div>
+
+        <!-- System flow — 6 boxes built by JS -->
+        <div class="system-log" id="system-log-section"></div>
+
+        <!-- Scenarios — advanced buttons built by JS -->
+        <div class="scenario-bar">
+          <span class="scenario-label">Traffic Scenario</span>
+          <div id="scenario-btns" style="display:flex;gap:6px;align-items:center;"></div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sim-sidebar">
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Signal Status</div>
+          <div class="signal-rows" id="signal-list"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Network Overview</div>
+          <div class="net-overview-card">
+            <div class="net-overview-header">
+              <div class="net-overview-dot" id="net-dot"></div>
+              <div class="net-overview-name" id="scenario-active-name">Live Mode</div>
+              <span class="net-overview-badge" id="net-badge">ACTIVE</span>
+            </div>
+            <div class="net-overview-desc" id="scenario-desc">Swarm network adapting to real-time traffic conditions across all 6 intersections.</div>
+            <div class="net-overview-metrics">
+              <div class="net-metric">
+                <div class="net-metric-label">Vehicles</div>
+                <div class="net-metric-value" style="color:var(--warning)" id="stat-vehicles">—</div>
+              </div>
+              <div class="net-metric">
+                <div class="net-metric-label">Avg Green</div>
+                <div class="net-metric-value" style="color:var(--success)" id="stat-avg-green">—</div>
+              </div>
+              <div class="net-metric">
+                <div class="net-metric-label">Nodes</div>
+                <div class="net-metric-value" style="color:var(--brand-500)">6</div>
+              </div>
+            </div>
+            <div class="net-overview-tags" id="net-tags">
+              <span class="net-tag">⚡ AI-Adaptive</span>
+              <span class="net-tag">🔗 Blockchain</span>
+              <span class="net-tag">📡 Swarm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-section grow">
+          <div class="sidebar-section-title">Communication Log</div>
+          <div class="comm-scroll" id="comm-log"></div>
+        </div>
+
+        <div style="margin:0;padding:14px 16px;background:var(--danger-bg);border-top:2px solid var(--danger);flex-shrink:0;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.09em;color:var(--danger);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Emergency Vehicle Priority
+          </div>
+          <div style="background:rgba(153,27,27,0.08);border:1px solid rgba(153,27,27,0.2);border-radius:6px;padding:9px 11px;font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;">
+            Ambulance GPS beacon triggers AI corridor pre-clearance along <strong style="color:var(--danger)">N-01 → N-02 → N-03</strong>. All events immutably logged to blockchain.
+          </div>
+          <div class="emg-alert" id="emg-banner">CORRIDOR ACTIVE — Signals pre-clearing ahead</div>
+          <button class="emg-btn" id="emg-trigger-btn" onclick="SIM.triggerEmergency()">
+            Trigger Emergency Vehicle
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE 2: DASHBOARD ══════════════ -->
+<div class="page" data-page="dash" style="display:none;">
+  <div class="dash-page">
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-eyebrow">System Analytics</div>
+        <div class="page-title">Intelligence Dashboard</div>
+        <div class="page-subtitle">Live performance analytics benchmarked against fixed-cycle and conventional AI baselines across all 6 intersection nodes.</div>
+      </div>
+      <div class="page-header-right">
+        <div class="status-pill"><div class="status-dot"></div>Live Data</div>
+        <span id="dash-live-badge" style="font-size:10px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid;letter-spacing:0.04em;transition:all 0.3s;">◌ DEMO</span>
+        <span id="dash-node-count" style="font-size:11px;color:var(--text-tertiary);background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:99px;padding:4px 12px;">— nodes active</span>
+      </div>
+    </div>
+
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-card-accent" style="background:#0D7A5F"></div>
+        <div class="kpi-label">Avg Vehicle Wait Time</div>
+        <div class="kpi-value" style="color:#0D7A5F" id="mc-wait-swarm">—</div>
+        <div class="kpi-comparators">
+          <div class="kpi-comp"><div class="kpi-comp-label">Fixed Cycle</div><div class="kpi-comp-val" id="mc-wait-fixed">68s</div></div>
+          <div class="kpi-comp"><div class="kpi-comp-label">Conv. AI</div><div class="kpi-comp-val" id="mc-wait-ai">41s</div></div>
+        </div>
+        <div class="kpi-bar-track"><div class="kpi-bar-fill" id="mc-wait-bar" style="background:#0D7A5F"></div></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-card-accent" style="background:var(--brand-500)"></div>
+        <div class="kpi-label">Congestion Reduction</div>
+        <div class="kpi-value" style="color:var(--brand-500)" id="mc-cong-swarm">—</div>
+        <div class="kpi-comparators">
+          <div class="kpi-comp"><div class="kpi-comp-label">Fixed Cycle</div><div class="kpi-comp-val">0%</div></div>
+          <div class="kpi-comp"><div class="kpi-comp-label">Conv. AI</div><div class="kpi-comp-val">38%</div></div>
+        </div>
+        <div class="kpi-bar-track"><div class="kpi-bar-fill" id="mc-cong-bar" style="background:var(--brand-500)"></div></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-card-accent" style="background:#0369A1"></div>
+        <div class="kpi-label">Traffic Throughput</div>
+        <div class="kpi-value" style="color:#0369A1" id="mc-thru-swarm">—</div>
+        <div class="kpi-comparators">
+          <div class="kpi-comp"><div class="kpi-comp-label">Fixed Cycle</div><div class="kpi-comp-val">58%</div></div>
+          <div class="kpi-comp"><div class="kpi-comp-label">Conv. AI</div><div class="kpi-comp-val">79%</div></div>
+        </div>
+        <div class="kpi-bar-track"><div class="kpi-bar-fill" id="mc-thru-bar" style="background:#0369A1"></div></div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-card-accent" style="background:#6D28D9"></div>
+        <div class="kpi-label">Emergency Response</div>
+        <div class="kpi-value" style="color:#6D28D9" id="mc-emg-swarm">—</div>
+        <div class="kpi-comparators">
+          <div class="kpi-comp"><div class="kpi-comp-label">Fixed Cycle</div><div class="kpi-comp-val">6.2m</div></div>
+          <div class="kpi-comp"><div class="kpi-comp-label">Conv. AI</div><div class="kpi-comp-val">3.4m</div></div>
+        </div>
+        <div class="kpi-bar-track"><div class="kpi-bar-fill" id="mc-emg-bar" style="background:#6D28D9"></div></div>
+      </div>
+    </div>
+
+    <!-- Task 14: District Overview -->
+    <div style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary)">District Overview</div>
+          <div style="font-size:11px;color:var(--text-tertiary);margin-top:1px">Live stats grouped by city zone — downtown · midtown · residential</div>
+        </div>
+      </div>
+      <div id="district-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <!-- Populated by DASH.renderDistricts() -->
+        <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-lg);padding:16px;opacity:0.5;font-size:12px;color:var(--text-tertiary)">Loading districts…</div>
+        <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-lg);padding:16px;opacity:0.5;font-size:12px;color:var(--text-tertiary)">Loading districts…</div>
+        <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--r-lg);padding:16px;opacity:0.5;font-size:12px;color:var(--text-tertiary)">Loading districts…</div>
+      </div>
+    </div>
+    <style>
+    .district-card{background:var(--bg-surface);border:1px solid var(--border-ui);border-radius:var(--r-lg);padding:16px 18px}
+    .district-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+    .district-name{font-size:13px;font-weight:600;color:var(--text-primary)}
+    .district-phase{font-size:10px;font-weight:700;letter-spacing:.06em}
+    .district-desc{font-size:11px;color:var(--text-tertiary);line-height:1.5;margin-bottom:12px}
+    .district-stats{display:flex;gap:0;border:1px solid var(--border-subtle);border-radius:var(--r-md);overflow:hidden;margin-bottom:10px}
+    .district-stat{flex:1;padding:8px 6px;text-align:center;border-right:1px solid var(--border-subtle)}
+    .district-stat:last-child{border-right:none}
+    .district-stat-val{font-size:15px;font-weight:600;color:var(--text-primary);font-family:var(--font-mono)}
+    .district-stat-label{font-size:9px;font-weight:500;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+    .district-nodes{font-size:10px;color:var(--text-disabled);font-family:var(--font-mono)}
+    </style>
+
+    <!-- Charts -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Vehicle Wait Time — Live Rolling History</div>
+            <div class="chart-card-subtitle">Avg seconds per vehicle — updated every 5s from real signal data</div>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-swatch" style="background:#0D7A5F"></div>UrbanPulse AI</div>
+            <div class="legend-item"><div class="legend-swatch" style="background:#94A3B8"></div>Fixed Cycle</div>
+            <div class="legend-item"><div class="legend-swatch" style="background:#6D28D9"></div>Conv. AI</div>
+          </div>
+        </div>
+        <div class="chart-body"><div class="chart-wrap-lg"><canvas id="chart-wait"></canvas></div></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Throughput by Scenario</div>
+            <div class="chart-card-subtitle">Vehicles processed per hour</div>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-swatch" style="background:#0369A1"></div>UrbanPulse</div>
+            <div class="legend-item"><div class="legend-swatch" style="background:#94A3B8"></div>Fixed</div>
+          </div>
+        </div>
+        <div class="chart-body"><div class="chart-wrap-lg"><canvas id="chart-thru"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- Bottom panels -->
+    <div class="bottom-grid">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Swarm Activity Feed</div>
+            <div class="panel-subtitle">Live inter-node AI coordination messages</div>
+          </div>
+          <div class="status-pill" style="font-size:10px;padding:3px 10px 3px 8px;">
+            <div class="status-dot"></div>Live
+          </div>
+        </div>
+        <div class="panel-body" id="dash-feed"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Blockchain Decision Ledger</div>
+            <div class="panel-subtitle">Immutable record of all AI signal decisions</div>
+          </div>
+          <span class="badge badge-neutral" style="font-family:var(--font-mono);font-size:9px;">SHA-256</span>
+        </div>
+        <div class="chain-scroll-wrap" id="chain-scroll"></div>
+        <div class="chain-footer">Each signal coordination decision is cryptographically hashed, timestamped, and appended to the distributed ledger. Tamper-evident and independently verifiable.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="node-tooltip" id="node-tooltip"></div>
+
+<script src="js/api.js"></script>
+<script src="js/simulation.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+
+
+<!-- ══════════════ PAGE: ML STATS ══════════════ -->
+<div class="page" data-page="ml" style="display:none; padding: 24px; background: var(--bg-canvas); min-height: calc(100vh - var(--nav-h));">
+  <div style="max-width: 960px; margin: 0 auto;">
+
+    <div style="margin-bottom: 20px;">
+      <div style="font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">Federated ML — Live Model Stats</div>
+      <div style="font-size: 13px; color: var(--text-tertiary);">Each agent trains a local Ridge regression model. Every 5 cycles they upload full model coefficients to the coordinator, which runs FedAvg and broadcasts the merged global model back.</div>
+    </div>
+
+    <!-- Summary row -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px;" id="ml-summary-cards">
+      <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px;">
+        <div style="font-size: 12px; color: var(--text-tertiary); margin-bottom: 6px;">Agents trained</div>
+        <div style="font-size: 28px; font-weight: 600; color: var(--text-primary);" id="ml-agents-trained">—</div>
+      </div>
+      <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px;">
+        <div style="font-size: 12px; color: var(--text-tertiary); margin-bottom: 6px;">Avg R² score</div>
+        <div style="font-size: 28px; font-weight: 600; color: var(--success);" id="ml-avg-r2">—</div>
+      </div>
+      <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px;">
+        <div style="font-size: 12px; color: var(--text-tertiary); margin-bottom: 6px;">Avg MAE (seconds)</div>
+        <div style="font-size: 28px; font-weight: 600; color: var(--brand-500);" id="ml-avg-mae">—</div>
+      </div>
+    </div>
+
+    <!-- Per-agent table -->
+    <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px; overflow: hidden;">
+      <div style="padding: 14px 18px; border-bottom: 1px solid var(--border-subtle); font-size: 13px; font-weight: 600; color: var(--text-primary);">Per-agent model performance</div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px;" id="ml-table">
+        <thead>
+          <tr style="background: var(--bg-raised);">
+            <th style="text-align:left; padding: 10px 18px; color: var(--text-tertiary); font-weight: 500;">Agent</th>
+            <th style="text-align:right; padding: 10px 18px; color: var(--text-tertiary); font-weight: 500;">Samples</th>
+            <th style="text-align:right; padding: 10px 18px; color: var(--text-tertiary); font-weight: 500;">R²</th>
+            <th style="text-align:right; padding: 10px 18px; color: var(--text-tertiary); font-weight: 500;">MAE (s)</th>
+            <th style="text-align:right; padding: 10px 18px; color: var(--text-tertiary); font-weight: 500;">Pred error (last 20)</th>
+            <th style="text-align:center; padding: 10px 18px; color: var(--text-tertiary); font-weight: 500;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="ml-table-body">
+          <tr><td colspan="6" style="text-align:center; padding: 32px; color: var(--text-tertiary);">Waiting for agents to train…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 14px; font-size: 12px; color: var(--text-tertiary);">
+      Model: Ridge regression with degree-2 polynomial features. FedAvg runs every 5 agent cycles (~20 seconds). R² closer to 1.0 = better fit. MAE = mean absolute error in seconds on training set.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE 3: ADMIN CONTROL ══════════════ -->
+<div class="page" data-page="admin" style="display:none;position:relative;min-height:calc(100vh - var(--nav-h));">
+<style>
+/* ── Admin Design System ── */
+.adm-wrap{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--bg-canvas);
+  min-height:calc(100vh - var(--nav-h));
+  padding:0;
+}
+
+/* Login overlay */
+.adm-login-overlay{
+  position:absolute;inset:0;
+  background:var(--bg-canvas);
+  z-index:200;
+  display:flex;align-items:center;justify-content:center;
+}
+.adm-login-shell{
+  width:400px;
+  background:var(--bg-surface);
+  border:1px solid var(--border-ui);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:var(--shadow-xl);
+}
+.adm-login-top{
+  background:var(--brand-900);
+  padding:32px 36px 28px;
+}
+[data-theme="dark"] .adm-login-top{
+  background:#0C1A3A;
+}
+.adm-login-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:rgba(255,255,255,0.12);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:16px;
+}
+.adm-login-icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;}
+.adm-login-title{font-size:20px;font-weight:700;color:#fff;letter-spacing:-0.4px;}
+.adm-login-sub{font-size:12px;color:rgba(255,255,255,0.6);margin-top:4px;line-height:1.5;}
+.adm-login-body{padding:28px 36px 32px;display:flex;flex-direction:column;gap:14px;}
+.adm-login-label{font-size:11px;font-weight:600;color:var(--text-tertiary);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;}
+.adm-login-field{position:relative;}
+.adm-login-input{
+  width:100%;padding:11px 14px;
+  border-radius:10px;
+  border:1.5px solid var(--border-ui);
+  background:var(--bg-raised);
+  color:var(--text-primary);
+  font-size:13px;font-family:var(--font-mono);
+  transition:border-color .15s;
+  box-sizing:border-box;
+}
+.adm-login-input:focus{outline:none;border-color:var(--brand-500);background:var(--bg-surface);}
+.adm-login-input::placeholder{color:var(--text-disabled);}
+.adm-login-btn{
+  width:100%;padding:12px 0;
+  border-radius:10px;
+  background:var(--brand-500);
+  color:#fff;font-size:13px;font-weight:700;
+  border:none;cursor:pointer;
+  letter-spacing:0.02em;
+  transition:opacity .15s,transform .1s;
+}
+.adm-login-btn:hover{opacity:.9;}
+.adm-login-btn:active{transform:scale(.99);}
+.adm-login-hint{font-size:11px;color:var(--text-disabled);text-align:center;}
+
+/* Main layout */
+.adm-page{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - var(--nav-h));}
+
+/* Sidebar */
+.adm-sidebar{
+  background:var(--bg-surface);
+  border-right:1px solid var(--border-subtle);
+  display:flex;flex-direction:column;
+  padding:24px 0;
+}
+.adm-sidebar-section{padding:0 16px;margin-bottom:24px;}
+.adm-sidebar-eyebrow{
+  font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-disabled);padding:0 8px;margin-bottom:6px;
+}
+.adm-nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;border-radius:8px;
+  font-size:12px;font-weight:500;color:var(--text-secondary);
+  cursor:pointer;transition:all .12s;margin-bottom:2px;
+}
+.adm-nav-item svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;opacity:.7;flex-shrink:0;}
+.adm-nav-item:hover{background:var(--bg-raised);color:var(--text-primary);}
+.adm-nav-item.active{background:var(--brand-bg);color:var(--brand-500);font-weight:600;}
+.adm-nav-item.active svg{opacity:1;}
+
+.adm-sidebar-bottom{margin-top:auto;padding:0 16px;}
+.adm-user-chip{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  background:var(--bg-raised);border:1px solid var(--border-subtle);
+}
+.adm-user-avatar{
+  width:28px;height:28px;border-radius:8px;
+  background:var(--brand-bg);border:1px solid var(--brand-border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;color:var(--brand-500);flex-shrink:0;
+}
+.adm-user-name{font-size:11px;font-weight:600;color:var(--text-primary);}
+.adm-user-role{font-size:10px;color:var(--text-tertiary);}
+.adm-signout{
+  margin-left:auto;font-size:10px;font-weight:500;
+  padding:3px 8px;border-radius:5px;
+  border:1px solid var(--border-subtle);background:transparent;
+  color:var(--text-tertiary);cursor:pointer;
+}
+.adm-signout:hover{color:var(--danger);border-color:var(--danger-border);}
+
+/* Content area */
+.adm-content{padding:28px 32px;overflow-y:auto;}
+.adm-content-header{margin-bottom:28px;}
+.adm-page-title{font-size:22px;font-weight:700;color:var(--text-primary);letter-spacing:-0.5px;margin-bottom:4px;}
+.adm-page-sub{font-size:13px;color:var(--text-tertiary);line-height:1.5;}
+
+/* Status bar */
+.adm-status-bar{
+  display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;
+}
+.adm-stat{
+  flex:1;min-width:120px;
+  background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:12px;
+  padding:14px 16px;
+}
+.adm-stat-val{font-size:22px;font-weight:700;color:var(--text-primary);font-family:var(--font-mono);letter-spacing:-0.5px;}
+.adm-stat-label{font-size:10px;font-weight:500;color:var(--text-tertiary);margin-top:2px;text-transform:uppercase;letter-spacing:.06em;}
+.adm-stat-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+
+/* Cards */
+.adm-card{
+  background:var(--bg-surface);border:1px solid var(--border-subtle);
+  border-radius:16px;margin-bottom:16px;overflow:hidden;
+}
+.adm-card-header{
+  padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border-subtle);
+}
+.adm-card-title-wrap{display:flex;align-items:center;gap:10px;}
+.adm-card-icon{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.adm-card-icon svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;}
+.adm-card-title{font-size:13px;font-weight:600;color:var(--text-primary);}
+.adm-card-sub{font-size:11px;color:var(--text-tertiary);margin-top:1px;}
+.adm-card-body{padding:20px;}
+.adm-card-action{
+  font-size:11px;font-weight:600;padding:7px 16px;border-radius:8px;
+  border:none;cursor:pointer;transition:opacity .15s;white-space:nowrap;
+}
+.adm-card-action:hover{opacity:.85;}
+.adm-btn-primary{background:var(--brand-500);color:#fff;}
+.adm-btn-success{background:var(--success);color:#fff;}
+.adm-btn-danger{background:var(--danger);color:#fff;}
+
+/* Slider rows */
+.adm-param-row{
+  display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:center;
+  padding:14px 0;border-bottom:1px solid var(--border-subtle);
+}
+.adm-param-row:last-child{border-bottom:none;padding-bottom:0;}
+.adm-param-row:first-child{padding-top:0;}
+.adm-param-name{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:3px;}
+.adm-param-desc{font-size:11px;color:var(--text-tertiary);line-height:1.5;}
+.adm-slider-group{display:flex;align-items:center;gap:12px;}
+.adm-range{flex:1;accent-color:var(--brand-500);}
+.adm-range-val{
+  font-size:13px;font-weight:600;color:var(--brand-500);
+  font-family:var(--font-mono);min-width:54px;text-align:right;
+}
+
+/* Node grid */
+.adm-node-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.adm-node{
+  border:1px solid var(--border-subtle);border-radius:12px;
+  padding:14px;background:var(--bg-raised);
+  transition:border-color .15s;
+}
+.adm-node:hover{border-color:var(--border-ui);}
+.adm-node-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.adm-node-id{font-size:14px;font-weight:700;color:var(--text-primary);letter-spacing:-0.3px;}
+.adm-node-addr{font-size:10px;color:var(--text-tertiary);margin-top:2px;}
+.adm-node-badge{
+  font-size:9px;font-weight:700;padding:3px 8px;border-radius:99px;
+  letter-spacing:.04em;flex-shrink:0;
+}
+.adm-badge-run{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border);}
+.adm-badge-pause{background:var(--warning-bg);color:var(--warning);border:1px solid var(--warning-border);}
+.adm-node-district{
+  font-size:10px;font-weight:500;color:var(--text-disabled);
+  margin-bottom:10px;text-transform:capitalize;
+}
+.adm-node-actions{display:flex;gap:6px;}
+.adm-node-btn{
+  flex:1;font-size:10px;font-weight:600;padding:6px 0;
+  border-radius:7px;cursor:pointer;
+  border:1px solid var(--border-ui);background:var(--bg-surface);
+  color:var(--text-secondary);transition:all .12s;
+}
+.adm-node-btn.pause:hover{background:var(--warning-bg);border-color:var(--warning-border);color:var(--warning);}
+.adm-node-btn.resume:hover{background:var(--success-bg);border-color:var(--success-border);color:var(--success);}
+
+/* Corridor buttons */
+.adm-corridor-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.adm-corridor-btn{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-radius:10px;
+  border:1px solid var(--border-ui);background:var(--bg-raised);
+  cursor:pointer;transition:all .15s;
+  text-align:left;
+}
+.adm-corridor-btn:hover{border-color:var(--danger-border);background:var(--danger-bg);}
+.adm-corridor-btn:hover .adm-corridor-label{color:var(--danger);}
+.adm-corridor-btn:hover .adm-corridor-chevron{color:var(--danger);}
+.adm-corridor-label{font-size:12px;font-weight:600;color:var(--text-primary);}
+.adm-corridor-route{font-size:10px;color:var(--text-tertiary);margin-top:2px;}
+.adm-corridor-chevron{font-size:14px;color:var(--text-disabled);}
+.adm-dur-row{display:flex;align-items:center;gap:12px;padding-top:4px;}
+.adm-dur-label{font-size:11px;color:var(--text-secondary);flex-shrink:0;}
+
+/* Toast */
+.adm-toast{
+  position:fixed;bottom:28px;right:28px;
+  background:var(--bg-surface);border:1px solid var(--border-ui);
+  border-radius:12px;padding:12px 18px;
+  font-size:12px;font-weight:500;color:var(--text-primary);
+  box-shadow:var(--shadow-lg);z-index:999;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .25s,transform .25s;pointer-events:none;
+}
+.adm-toast.show{opacity:1;transform:translateY(0);}
+</style>
+
+<!-- Login overlay -->
+<div class="adm-login-overlay" id="admin-login-overlay">
+  <div class="adm-login-shell">
+    <div class="adm-login-top">
+      <div class="adm-login-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div class="adm-login-title">Admin Access</div>
+      <div class="adm-login-sub">Enter your admin secret. It's exchanged for a session token once and never stored in the browser.</div>
+    </div>
+    <div class="adm-login-body">
+      <div>
+        <div class="adm-login-label">Admin secret</div>
+        <input class="adm-login-input" type="password" id="admin-secret-input"
+          placeholder="Enter secret…"
+          onkeydown="if(event.key==='Enter') ADMIN.login()">
+      </div>
+      <button class="adm-login-btn" id="admin-login-btn" onclick="ADMIN.login()">Sign in to Admin Panel</button>
+      <div class="adm-login-hint">Session valid for 8 hours · Stored in sessionStorage only</div>
+    </div>
+  </div>
+</div>
+
+<div class="adm-wrap">
+  <div class="adm-page">
+
+    <!-- Sidebar -->
+    <div class="adm-sidebar">
+      <div class="adm-sidebar-section">
+        <div class="adm-sidebar-eyebrow">Control</div>
+        <div class="adm-nav-item active" onclick="admNav(this,'swarm')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+          Swarm Parameters
+        </div>
+        <div class="adm-nav-item" onclick="admNav(this,'nodes')">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          Node Control
+        </div>
+        <div class="adm-nav-item" onclick="admNav(this,'emergency')">
+          <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Emergency Corridor
+        </div>
+      </div>
+
+      <div class="adm-sidebar-section">
+        <div class="adm-sidebar-eyebrow">System</div>
+        <div class="adm-nav-item" onclick="APP.showPage('dash')">
+          <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-4 4 4 4-8"/></svg>
+          Analytics Dashboard
+        </div>
+        <div class="adm-nav-item" onclick="APP.showPage('sim')">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Live Simulation
+        </div>
+      </div>
+
+      <div class="adm-sidebar-bottom">
+        <div class="adm-user-chip">
+          <div class="adm-user-avatar">A</div>
+          <div>
+            <div class="adm-user-name">Administrator</div>
+            <div class="adm-user-role">Full access</div>
+          </div>
+          <button class="adm-signout" onclick="ADMIN.logout()">Sign out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="adm-content">
+
+      <!-- Status bar -->
+      <div class="adm-status-bar">
+        <div class="adm-stat">
+          <div class="adm-stat-val" id="adm-stat-nodes">6</div>
+          <div class="adm-stat-label"><span class="adm-stat-dot" style="background:var(--success)"></span>Nodes online</div>
+        </div>
+        <div class="adm-stat">
+          <div class="adm-stat-val" id="adm-stat-paused">0</div>
+          <div class="adm-stat-label"><span class="adm-stat-dot" style="background:var(--warning)"></span>Nodes paused</div>
+        </div>
+        <div class="adm-stat">
+          <div class="adm-stat-val" id="adm-stat-interval">4s</div>
+          <div class="adm-stat-label">Decision interval</div>
+        </div>
+        <div class="adm-stat">
+          <div class="adm-stat-val" id="adm-stat-weight">0.15</div>
+          <div class="adm-stat-label">Neighbor weight</div>
+        </div>
+      </div>
+
+      <!-- Section: Swarm Parameters -->
+      <div id="adm-sec-swarm">
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div class="adm-card-title-wrap">
+              <div class="adm-card-icon" style="background:var(--brand-bg);color:var(--brand-500)">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+              </div>
+              <div>
+                <div class="adm-card-title">Swarm Parameters</div>
+                <div class="adm-card-sub">Agents poll and apply changes within 40 seconds</div>
+              </div>
+            </div>
+            <button class="adm-card-action adm-btn-primary" onclick="ADMIN.applySwarmConfig()">Apply Changes</button>
+          </div>
+          <div class="adm-card-body">
+            <div class="adm-param-row">
+              <div>
+                <div class="adm-param-name">Neighbor Influence Weight</div>
+                <div class="adm-param-desc">How much a neighbour's congestion shifts your green time. 0 = independent, 1 = fully mirrors neighbour.</div>
+              </div>
+              <div class="adm-slider-group">
+                <input type="range" class="adm-range" id="adm-neighbor-weight" min="0" max="1" step="0.05" value="0.15"
+                  oninput="document.getElementById('adm-nw-val').textContent=parseFloat(this.value).toFixed(2);document.getElementById('adm-stat-weight').textContent=parseFloat(this.value).toFixed(2)">
+                <span class="adm-range-val" id="adm-nw-val">0.15</span>
+              </div>
+            </div>
+            <div class="adm-param-row">
+              <div>
+                <div class="adm-param-name">Decision Interval</div>
+                <div class="adm-param-desc">Seconds between each agent's green-time recalculation. Lower values are more reactive but generate more load.</div>
+              </div>
+              <div class="adm-slider-group">
+                <input type="range" class="adm-range" id="adm-decision-int" min="1" max="15" step="1" value="4"
+                  oninput="document.getElementById('adm-di-val').textContent=this.value+'s';document.getElementById('adm-stat-interval').textContent=this.value+'s'">
+                <span class="adm-range-val" id="adm-di-val">4s</span>
+              </div>
+            </div>
+            <div class="adm-param-row">
+              <div>
+                <div class="adm-param-name">Max Neighbor Adjustment</div>
+                <div class="adm-param-desc">Hard cap in seconds that a neighbour signal can push your green time up or down per cycle.</div>
+              </div>
+              <div class="adm-slider-group">
+                <input type="range" class="adm-range" id="adm-max-adj" min="0" max="20" step="1" value="5"
+                  oninput="document.getElementById('adm-ma-val').textContent=this.value+'s'">
+                <span class="adm-range-val" id="adm-ma-val">5s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Node Control -->
+      <div id="adm-sec-nodes" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div class="adm-card-title-wrap">
+              <div class="adm-card-icon" style="background:var(--success-bg);color:var(--success)">
+                <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              </div>
+              <div>
+                <div class="adm-card-title">Node Control</div>
+                <div class="adm-card-sub">Pause or resume individual signal agents</div>
+              </div>
+            </div>
+            <button class="adm-card-action adm-btn-success" onclick="ADMIN.resumeAll()">Resume All</button>
+          </div>
+          <div class="adm-card-body">
+            <div class="adm-node-grid" id="admin-node-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Emergency Corridor -->
+      <div id="adm-sec-emergency" style="display:none;">
+        <div class="adm-card">
+          <div class="adm-card-header">
+            <div class="adm-card-title-wrap">
+              <div class="adm-card-icon" style="background:var(--danger-bg);color:var(--danger)">
+                <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div>
+                <div class="adm-card-title">Emergency Corridor</div>
+                <div class="adm-card-sub">Force maximum green on a sequential node path</div>
+              </div>
+            </div>
+          </div>
+          <div class="adm-card-body">
+            <div style="font-size:11px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Select Route</div>
+            <div class="adm-corridor-grid">
+              <button class="adm-corridor-btn" onclick="ADMIN.triggerCorridor(['signal1','signal2','signal3'],3)">
+                <div>
+                  <div class="adm-corridor-label">Main Street corridor</div>
+                  <div class="adm-corridor-route">N-01 → N-02 → N-03 · 3 nodes</div>
+                </div>
+                <span class="adm-corridor-chevron">›</span>
+              </button>
+              <button class="adm-corridor-btn" onclick="ADMIN.triggerCorridor(['signal4','signal5','signal6'],3)">
+                <div>
+                  <div class="adm-corridor-label">Park Boulevard corridor</div>
+                  <div class="adm-corridor-route">N-04 → N-05 → N-06 · 3 nodes</div>
+                </div>
+                <span class="adm-corridor-chevron">›</span>
+              </button>
+              <button class="adm-corridor-btn" onclick="ADMIN.triggerCorridor(['signal1','signal4'],2)">
+                <div>
+                  <div class="adm-corridor-label">1st Avenue cross-link</div>
+                  <div class="adm-corridor-route">N-01 → N-04 · 2 nodes</div>
+                </div>
+                <span class="adm-corridor-chevron">›</span>
+              </button>
+            </div>
+            <div class="adm-dur-row">
+              <span class="adm-dur-label">Override duration</span>
+              <input type="range" class="adm-range" id="adm-emg-dur" min="1" max="10" step="1" value="3" style="flex:1"
+                oninput="document.getElementById('adm-ed-val').textContent=this.value+' cycles'">
+              <span class="adm-range-val" id="adm-ed-val" style="min-width:70px;">3 cycles</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.adm-content -->
+  </div><!-- /.adm-page -->
+</div><!-- /.adm-wrap -->
+
+<div class="adm-toast" id="admin-toast"></div>
+
+<script>
+function admNav(el, section) {
+  document.querySelectorAll('.adm-nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  ['swarm','nodes','emergency'].forEach(s => {
+    const sec = document.getElementById('adm-sec-' + s);
+    if (sec) sec.style.display = s === section ? '' : 'none';
+  });
+}
+</script>
+</div>
+
+</html>

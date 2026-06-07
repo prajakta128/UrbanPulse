@@ -1,0 +1,63 @@
+version: "3.9"
+
+# UrbanPulse — docker-compose
+# Usage:
+#   docker-compose up --build
+# Set URBANPULSE_SECRET in a .env file before running (see .env.example).
+
+x-agent-base: &agent-base
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+  environment:
+    - URBANPULSE_SECRET=${URBANPULSE_SECRET:-dev-only-change-before-deploy}
+    - COORDINATOR_URL=http://coordinator:5000
+  depends_on:
+    - coordinator
+  restart: unless-stopped
+
+services:
+  coordinator:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: python main.py
+    ports:
+      - "5000:5000"
+    environment:
+      - URBANPULSE_SECRET=${URBANPULSE_SECRET:-dev-only-change-before-deploy}
+      - ALLOWED_ORIGINS=http://localhost:5000
+    volumes:
+      - ./backend:/app
+      - ./frontend:/app/../frontend
+    restart: unless-stopped
+
+  signal1:
+    <<: *agent-base
+    command: python agent.py signal1
+    ports: ["5001:5001"]
+
+  signal2:
+    <<: *agent-base
+    command: python agent.py signal2
+    ports: ["5002:5002"]
+
+  signal3:
+    <<: *agent-base
+    command: python agent.py signal3
+    ports: ["5003:5003"]
+
+  signal4:
+    <<: *agent-base
+    command: python agent.py signal4
+    ports: ["5004:5004"]
+
+  signal5:
+    <<: *agent-base
+    command: python agent.py signal5
+    ports: ["5005:5005"]
+
+  signal6:
+    <<: *agent-base
+    command: python agent.py signal6
+    ports: ["5006:5006"]

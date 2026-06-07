@@ -1,0 +1,127 @@
+{
+  "project": {
+    "name": "SwarmFlow Traffic Management",
+    "city": "SmartCity-2026",
+    "environment": "development"
+  },
+  "coordinator": {
+    "host": "127.0.0.1",
+    "port": 5000,
+    "dashboard_refresh_seconds": 3,
+    "_host_note": "Use COORDINATOR_HOST=0.0.0.0 env var for Docker/LAN; default is localhost-only"
+  },
+  "signals": {
+    "default_settings": {
+      "min_green_time": 20,
+      "max_green_time": 60
+    },
+    "nodes": {
+      "signal1": {
+        "port": 5001,
+        "label": "N-01",
+        "location": "Main St & 1st Ave",
+        "district": "downtown",
+        "neighbors": [
+          "signal2"
+        ]
+      },
+      "signal2": {
+        "port": 5002,
+        "label": "N-02",
+        "location": "Main St & 3rd Ave",
+        "district": "downtown",
+        "neighbors": [
+          "signal1",
+          "signal3"
+        ]
+      },
+      "signal3": {
+        "port": 5003,
+        "label": "N-03",
+        "location": "Main St & 5th Ave",
+        "district": "midtown",
+        "neighbors": [
+          "signal2",
+          "signal4"
+        ]
+      },
+      "signal4": {
+        "port": 5004,
+        "label": "N-04",
+        "location": "Park Blvd & 1st Ave",
+        "district": "midtown",
+        "neighbors": [
+          "signal3",
+          "signal5"
+        ]
+      },
+      "signal5": {
+        "port": 5005,
+        "label": "N-05",
+        "location": "Park Blvd & 3rd Ave",
+        "district": "residential",
+        "neighbors": [
+          "signal4",
+          "signal6",
+          "signal2"
+        ]
+      },
+      "signal6": {
+        "port": 5006,
+        "label": "N-06",
+        "location": "Park Blvd & 5th Ave",
+        "district": "residential",
+        "neighbors": [
+          "signal5",
+          "signal3"
+        ]
+      }
+    }
+  },
+  "swarm_settings": {
+    "decision_interval_seconds": 4,
+    "neighbor_influence_weight": 0.15,
+    "max_neighbor_adjustment_seconds": 5
+  },
+  "simulation": {
+    "max_simulated_cars_per_cycle": 100
+  },
+  "federated_learning": {
+    "enabled": true,
+    "sync_interval_cycles": 5,
+    "base_green": 10,
+    "local_weight": 0.4,
+    "neighbor_weight": 0.2,
+    "sample_buffer": 50,
+    "min_train_samples": 3
+  },
+  "blockchain": {
+    "enabled": true,
+    "file": "blockchain_chain.json",
+    "max_blocks": 500
+  },
+  "security": {
+    "_comment": "Set URBANPULSE_SECRET env var instead of putting a real secret here. This value is only used as a fallback for local development.",
+    "api_secret": "dev-only-change-before-deploy"
+  },
+  "district_profiles": {
+    "downtown": {
+      "description": "High-density commercial core \u2014 peak AM/PM commuter traffic",
+      "peak_congestion_bias": 1.3,
+      "min_green_override": 25,
+      "cross_district_signaling": true
+    },
+    "midtown": {
+      "description": "Mixed-use transition zone \u2014 moderate steady traffic",
+      "peak_congestion_bias": 1.0,
+      "min_green_override": 20,
+      "cross_district_signaling": true
+    },
+    "residential": {
+      "description": "Low-density housing area \u2014 off-peak dominant, school-hour spikes",
+      "peak_congestion_bias": 0.7,
+      "min_green_override": 15,
+      "cross_district_signaling": false
+    }
+  }
+}
